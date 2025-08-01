@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Browser Settings</title>
+    <style>
+        body {
+            width: 350px;
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            margin: 5px 0 0 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section h3 {
+            margin: 0 0 12px 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .control-group {
+            margin-bottom: 12px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        select, input[type="range"] {
+            width: 100%;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: background 0.2s ease;
+        }
+
+        select:focus, input[type="range"]:focus {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        select option {
+            background: #667eea;
+            color: white;
+        }
+
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .range-value {
+            min-width: 40px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .shortcut-info {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .shortcut-key {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: bold;
+            margin: 0 2px;
+        }
+
+        .test-button {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .test-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .test-button:active {
+            transform: translateY(0);
+        }
+
+        .status {
+            text-align: center;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .status.show {
+            opacity: 1;
+        }
+
+        .status.success {
+            background: rgba(76, 175, 80, 0.3);
+            color: #a5d6a7;
+        }
+
+        .status.error {
+            background: rgba(244, 67, 54, 0.3);
+            color: #ef9a9a;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 11px;
+            opacity: 0.7;
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            color: white;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 24px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .api-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .api-section h4 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+        }
+
+        .api-description {
+            margin: 0 0 12px 0;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .api-input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 14px;
+            margin-bottom: 8px;
+            box-sizing: border-box;
+        }
+
+        .api-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .api-input:focus {
+            background: rgba(255, 255, 255, 0.3);
+            outline: none;
+        }
+
+        .api-info {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .api-info a {
+            color: #ffeb3b;
+            text-decoration: none;
+        }
+
+        .api-info a:hover {
+            text-decoration: underline;
+        }
+
+        .pricing {
+            color: #a5d6a7;
+            font-weight: 600;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .save-btn, .test-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .save-btn {
+            background: rgba(76, 175, 80, 0.8);
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: rgba(76, 175, 80, 1);
+        }
+
+        .test-btn {
+            background: rgba(33, 150, 243, 0.8);
+            color: white;
+        }
+
+        .test-btn:hover {
+            background: rgba(33, 150, 243, 1);
+        }
+
+        .privacy-notice {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔊 ChatterBox</h1>
+        <p>Text-to-Speech Extension</p>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div class="section">
+        <h3>🎯 Voice Settings</h3>
+        <div class="control-group">
+            <label for="voice-select">Voice:</label>
+            <select id="voice-select">
+                <option value="default">Loading voices...</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <button id="manage-apis" class="test-button">⚙️ Manage Cloud Voices</button>
+        </div>
+        <div class="control-group">
+            <label for="rate-slider">Speaking Rate:</label>
+            <div class="range-container">
+                <input type="range" id="rate-slider" min="0.5" max="2" step="0.1" value="1">
+                <span id="rate-value" class="range-value">1.0</span>
+            </div>
+        </div>
+        <div class="control-group">
+            <label for="pitch-slider">Voice Pitch:</label>
+            <div class="range-container">
+                <input type="range" id="pitch-slider" min="0.5" max="2" step="0.1" value="1">
+                <span id="pitch-value" class="range-value">1.0</span>
+            </div>
+        </div>
+        <div class="control-group">
+            <label for="volume-slider">Volume:</label>
+            <div class="range-container">
+                <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1">
+                <span id="volume-value" class="range-value">1.0</span>
+            </div>
+        </div>
+        <button id="test-voice" class="test-button">🎵 Test Voice</button>
+        <div style="font-size: 11px; color: #ddd; margin-top: 6px; opacity: 0.8; text-align: center;">
+            💡 For system voice testing, open Google.com in a new tab first
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>⌨️ Keyboard Shortcuts</h3>
+        <div class="shortcut-info">
+            <strong>Read Selected Text:</strong><br>
+            <span class="shortcut-key">Ctrl</span> + <span class="shortcut-key">Shift</span> + <span class="shortcut-key">R</span>
+            <br><br>
+            <strong>Stop Reading:</strong><br>
+            <span class="shortcut-key">Ctrl</span> + <span class="shortcut-key">Shift</span> + <span class="shortcut-key">S</span>
+            <br><br>
+            <small><em>Select any text on a webpage and use the shortcut to start reading!</em></small>
+        </div>
+    </div>
+
+    <!-- Cloud Voice Providers Modal -->
+    <div id="api-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🌐 Cloud Voice Providers</h3>
+                <button id="close-modal" class="close-btn">×</button>
+            </div>
+            
+            <div class="api-section">
+                <h4>🎤 ElevenLabs (Highest Quality)</h4>
+                <p class="api-description">Ultra-realistic AI voices similar to Sesame AI</p>
+                <input type="password" id="elevenlabs-key" placeholder="Enter ElevenLabs API Key" class="api-input">
+                <div class="api-info">
+                    <a href="https://elevenlabs.io/app/subscription" target="_blank">Get API Key</a> | 
+                    <span class="pricing">$5-$99/month</span>
+                </div>
+            </div>
+
+            <div class="api-section">
+                <h4>🤖 OpenAI TTS</h4>
+                <p class="api-description">High-quality neural voices from OpenAI</p>
+                <input type="password" id="openai-key" placeholder="Enter OpenAI API Key" class="api-input">
+                <div class="api-info">
+                    <a href="https://platform.openai.com/api-keys" target="_blank">Get API Key</a> | 
+                    <span class="pricing">$15/1M characters</span>
+                </div>
+            </div>
+
+            <div class="api-section">
+                <h4>🏢 Google Cloud TTS</h4>
+                <p class="api-description">Google's Wavenet and Journey voices</p>
+                <input type="password" id="google-cloud-key" placeholder="Enter Google Cloud API Key" class="api-input">
+                <div class="api-info">
+                    <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Get API Key</a> | 
+                    <span class="pricing">$4/1M characters</span>
+                </div>
+            </div>
+
+            <div class="api-section">
+                <h4>🔷 Azure Speech Services</h4>
+                <p class="api-description">Microsoft's neural voices</p>
+                <input type="password" id="azure-key" placeholder="Enter Azure API Key" class="api-input">
+                <input type="text" id="azure-region" placeholder="Region (e.g., eastus)" class="api-input">
+                <div class="api-info">
+                    <a href="https://portal.azure.com/#create/Microsoft.CognitiveServicesSpeechServices" target="_blank">Get API Key</a> | 
+                    <span class="pricing">$4/1M characters</span>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button id="save-apis" class="save-btn">💾 Save API Keys</button>
+                <button id="test-apis" class="test-btn">🎵 Test Voices</button>
+            </div>
+
+            <div class="privacy-notice">
+                <small>🔒 API keys are stored locally and only used for voice synthesis. Text is sent to respective services for processing.</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Version 1.0.0 | Select text and press Ctrl+Shift+R</p>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

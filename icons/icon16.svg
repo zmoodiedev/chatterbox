@@ -1,0 +1,18 @@
+<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Speaker base -->
+  <rect x="2" y="6" width="3" height="4" fill="url(#grad1)" rx="0.5"/>
+  
+  <!-- Speaker cone -->
+  <path d="M5 6 L9 3 L9 13 L5 10 Z" fill="url(#grad1)"/>
+  
+  <!-- Sound waves -->
+  <path d="M10 5 Q12 6 12 8 Q12 10 10 11" stroke="url(#grad1)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M11 6.5 Q12.5 7 12.5 8 Q12.5 9 11 9.5" stroke="url(#grad1)" stroke-width="1" fill="none" stroke-linecap="round"/>
+</svg>

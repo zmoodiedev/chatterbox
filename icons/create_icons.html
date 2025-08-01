@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Icon Generator</title>
+    <style>
+        canvas { border: 1px solid #ccc; margin: 10px; }
+        .icon-set { margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h2>Chrome Extension Icon Generator</h2>
+    <p>This page generates PNG icons from SVG. Right-click each canvas and "Save image as..." to save the PNG files.</p>
+    
+    <div class="icon-set">
+        <h3>16x16 Icon</h3>
+        <canvas id="icon16" width="16" height="16"></canvas>
+    </div>
+    
+    <div class="icon-set">
+        <h3>48x48 Icon</h3>
+        <canvas id="icon48" width="48" height="48"></canvas>
+    </div>
+    
+    <div class="icon-set">
+        <h3>128x128 Icon</h3>
+        <canvas id="icon128" width="128" height="128"></canvas>
+    </div>
+
+    <script>
+        // Simple icon drawing function
+        function drawIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            const scale = size / 16; // Base scale from 16px
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, size, size);
+            
+            // Create gradient
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+            
+            if (size >= 48) {
+                // Background circle for larger icons
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(size/2, size/2, size/2 - 2, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.fillStyle = 'white';
+            } else {
+                ctx.fillStyle = gradient;
+            }
+            
+            // Speaker base
+            ctx.fillRect(2 * scale, 6 * scale, 3 * scale, 4 * scale);
+            
+            // Speaker cone
+            ctx.beginPath();
+            ctx.moveTo(5 * scale, 6 * scale);
+            ctx.lineTo(9 * scale, 3 * scale);
+            ctx.lineTo(9 * scale, 13 * scale);
+            ctx.lineTo(5 * scale, 10 * scale);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Sound waves
+            if (size >= 48) {
+                ctx.strokeStyle = size >= 48 ? 'white' : gradient;
+            } else {
+                ctx.strokeStyle = gradient;
+            }
+            ctx.lineWidth = 1.5 * scale;
+            ctx.lineCap = 'round';
+            
+            // First wave
+            ctx.beginPath();
+            ctx.moveTo(10 * scale, 5 * scale);
+            ctx.quadraticCurveTo(12 * scale, 6 * scale, 12 * scale, 8 * scale);
+            ctx.quadraticCurveTo(12 * scale, 10 * scale, 10 * scale, 11 * scale);
+            ctx.stroke();
+            
+            // Second wave
+            ctx.lineWidth = 1 * scale;
+            ctx.beginPath();
+            ctx.moveTo(11 * scale, 6.5 * scale);
+            ctx.quadraticCurveTo(12.5 * scale, 7 * scale, 12.5 * scale, 8 * scale);
+            ctx.quadraticCurveTo(12.5 * scale, 9 * scale, 11 * scale, 9.5 * scale);
+            ctx.stroke();
+        }
+        
+        // Generate all icons
+        drawIcon(document.getElementById('icon16'), 16);
+        drawIcon(document.getElementById('icon48'), 48);
+        drawIcon(document.getElementById('icon128'), 128);
+        
+        // Add download functionality
+        function setupDownload(canvasId, filename) {
+            const canvas = document.getElementById(canvasId);
+            canvas.addEventListener('click', function() {
+                const link = document.createElement('a');
+                link.download = filename;
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+        
+        setupDownload('icon16', 'icon16.png');
+        setupDownload('icon48', 'icon48.png');
+        setupDownload('icon128', 'icon128.png');
+        
+        // Add instructions
+        const instructions = document.createElement('div');
+        instructions.innerHTML = '<p><strong>Instructions:</strong> Click on each canvas to download the PNG file, or right-click and "Save image as..."</p>';
+        document.body.insertBefore(instructions, document.body.firstChild);
+    </script>
+</body>
+</html>

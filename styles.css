@@ -1,0 +1,183 @@
+/* Reading Browser Extension Styles */
+
+/* Reading highlight */
+.reading-browser-highlight {
+  background-color: #ffeb3b !important;
+  background-image: linear-gradient(45deg, #ffeb3b, #ffc107) !important;
+  color: #000 !important;
+  padding: 2px 4px !important;
+  border-radius: 3px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
+  animation: reading-pulse 2s ease-in-out infinite !important;
+}
+
+@keyframes reading-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+/* Reading hint tooltip */
+.reading-browser-hint {
+  position: fixed !important;
+  top: 20px !important;
+  right: 20px !important;
+  background: #333 !important;
+  color: white !important;
+  padding: 8px 12px !important;
+  border-radius: 6px !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  z-index: 10000 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+  animation: reading-hint-slide-in 0.3s ease-out !important;
+  max-width: 250px !important;
+  text-align: center !important;
+}
+
+@keyframes reading-hint-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Notifications */
+.reading-browser-notification {
+  position: fixed !important;
+  top: 60px !important;
+  right: 20px !important;
+  padding: 12px 16px !important;
+  border-radius: 8px !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  z-index: 10001 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+  animation: reading-notification-slide-in 0.3s ease-out !important;
+  max-width: 300px !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.reading-browser-notification-success {
+  background: rgba(76, 175, 80, 0.95) !important;
+  color: white !important;
+  border: 1px solid #4caf50 !important;
+}
+
+.reading-browser-notification-error {
+  background: rgba(244, 67, 54, 0.95) !important;
+  color: white !important;
+  border: 1px solid #f44336 !important;
+}
+
+.reading-browser-notification-warning {
+  background: rgba(255, 193, 7, 0.95) !important;
+  color: #000 !important;
+  border: 1px solid #ffc107 !important;
+}
+
+.reading-browser-notification-info {
+  background: rgba(33, 150, 243, 0.95) !important;
+  color: white !important;
+  border: 1px solid #2196f3 !important;
+}
+
+@keyframes reading-notification-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Active reading state */
+body.reading-browser-active {
+  position: relative !important;
+}
+
+body.reading-browser-active::before {
+  content: '' !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 3px !important;
+  background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57) !important;
+  background-size: 400% 100% !important;
+  animation: reading-progress 3s linear infinite !important;
+  z-index: 10002 !important;
+  pointer-events: none !important;
+}
+
+@keyframes reading-progress {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 100% 0%; }
+}
+
+/* Reading control overlay */
+.reading-browser-controls {
+  position: fixed !important;
+  bottom: 20px !important;
+  right: 20px !important;
+  background: rgba(0, 0, 0, 0.8) !important;
+  color: white !important;
+  padding: 12px 16px !important;
+  border-radius: 25px !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 14px !important;
+  z-index: 10003 !important;
+  backdrop-filter: blur(10px) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  animation: reading-controls-slide-in 0.3s ease-out !important;
+}
+
+.reading-browser-controls button {
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  color: white !important;
+  padding: 6px 12px !important;
+  border-radius: 15px !important;
+  cursor: pointer !important;
+  font-size: 12px !important;
+  transition: all 0.2s ease !important;
+}
+
+.reading-browser-controls button:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+@keyframes reading-controls-slide-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Override any conflicting styles */
+.reading-browser-highlight,
+.reading-browser-hint,
+.reading-browser-notification,
+.reading-browser-controls {
+  line-height: normal !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+  text-indent: 0 !important;
+  word-spacing: normal !important;
+  direction: ltr !important;
+}
